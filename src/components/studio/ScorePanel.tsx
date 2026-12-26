@@ -165,6 +165,20 @@ export function ScorePanel({ result, liveAnalysis }: ScorePanelProps) {
           <span className={styles.statLabel}>Read time</span>
           <span className={styles.statVal}>{active.metrics.readingTimeMinutes} min</span>
         </div>
+        {result && (
+          <div className={styles.statCell}>
+            <span className={styles.statLabel}>Meaning kept</span>
+            <span className={styles.statVal}>{result.meaning.retentionScore}%</span>
+          </div>
+        )}
+        {result && (
+          <div className={styles.statCell}>
+            <span className={styles.statLabel}>Facts locked</span>
+            <span className={styles.statVal}>
+              {result.meaning.lockedPreserved}/{result.meaning.lockedTotal}
+            </span>
+          </div>
+        )}
       </div>
     </section>
   );

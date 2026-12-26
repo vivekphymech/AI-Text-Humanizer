@@ -1,13 +1,21 @@
 "use client";
 
 import { useState } from "react";
-import { Check, Copy, Download, RefreshCw, AlertCircle } from "lucide-react";
+import {
+  AlertCircle,
+  Check,
+  Copy,
+  Download,
+  RefreshCw,
+  RotateCcw,
+  ShieldCheck,
+} from "lucide-react";
 import { CATEGORY_LABELS } from "@/lib/analysis/patterns";
 import { cn } from "@/lib/utils/cn";
 import type { FlaggedPhrase, RewriteResult } from "@/types/editor";
 import styles from "./OutputPane.module.css";
 
-export type OutputTab = "clean" | "diff" | "notes";
+export type OutputTab = "clean" | "diff" | "notes" | "iterations";
 
 interface OutputPaneProps {
   result: RewriteResult | null;
@@ -93,6 +101,8 @@ export function OutputPane({
     URL.revokeObjectURL(url);
   };
 
+  const passCount = result ? Math.max(0, result.iterations.length - 1) : 0;
+
   return (
     <section className={styles.card} aria-labelledby="output-heading">
       <div className={styles.header}>
@@ -153,8 +163,26 @@ export function OutputPane({
               </span>
             )}
           </button>
+          <button
+            type="button"
+            id="tab-iterations"
+            role="tab"
+            aria-selected={activeTab === "iterations"}
+            onClick={() => onTabChange("iterations")}
+            className={cn(styles.tab, activeTab === "iterations" && styles.tabActive)}
+          >
+            Loop
+            {passCount > 0 && <span className={styles.tabCount}>{passCount}×</span>}
+          </button>
         </div>
       </div>
+
+      {result?.usedFallback && result.fallbackReason && (
+        <div className={styles.fallbackNotice} role="status">
+          <AlertCircle size={14} strokeWidth={2.1} aria-hidden="true" />
+          <span>{result.fallbackReason}</span>
+        </div>
+      )}
 
       <div className={styles.well}>
         {!result ? (
@@ -162,7 +190,7 @@ export function OutputPane({
             <p className={styles.placeholderTitle}>Ready when you are</p>
             <p className={styles.placeholderSub}>
               Load a sample draft above or paste your own text, then click{" "}
-              <strong>Refine draft</strong> to inspect score changes and inline edits.
+              <strong>Refine draft</strong> to run the iterative loop and inspect diffs.
             </p>
           </div>
         ) : (
@@ -228,6 +256,87 @@ export function OutputPane({
                       </li>
                     ))}
                   </ul>
+                )}
+              </div>
+            )}
+
+            {activeTab === "iterations" && (
+              <div className={styles.iterWrap}>
+                <div className={styles.iterHeader}>
+                  <span className={styles.iterEngine}>
+                    Engine: <code>{result.providerId}</code>
+                  </span>
+                  <span className={styles.iterMeaning}>
+                    <ShieldCheck size={14} strokeWidth={2.1} aria-hidden="true" />
+                    Meaning kept: <strong>{result.meaning.retentionScore}%</strong>
+                    {result.meaning.lockedTotal > 0 && (
+                      <span>
+                        {" "}
+                        ({result.meaning.lockedPreserved}/{result.meaning.lockedTotal} facts)
+                      </span>
+                    )}
+                  </span>
+                </div>
+
+                <ol className={styles.passTimeline}>
+                  {result.iterations.map((item) => (
+                    <li key={item.pass} className={styles.passItem}>
+                      <div className={styles.passTop}>
+                        <span className={styles.passTag}>
+                          {item.pass === 0 ? "Baseline" : `Pass ${item.pass}`}
+                        </span>
+                        <strong className={styles.passStrategy}>{item.strategy}</strong>
+                        <span
+                          className={cn(
+                            styles.passStatus,
+                            item.status === "accepted" && styles.statusAccepted,
+                            item.status === "rejected" && styles.statusRejected,
+                            item.status === "skipped" && styles.statusSkipped,
+                          )}
+                        >
+                          {item.status}
+                        </span>
+                      </div>
+                      <div className={styles.passMeta}>
+                        <span>Score: {item.score}</span>
+                        <span>Meaning: {item.meaningRetention}%</span>
+                        <span>Flags: {item.flaggedCount}</span>
+                      </div>
+                      <p className={styles.passNote}>{item.note}</p>
+                    </li>
+                  ))}
+                </ol>
+
+                {result.paragraphTraces.length > 0 && (
+                  <div className={styles.paraSection}>
+                    <h3 className={styles.paraHeading}>Paragraph retry log</h3>
+                    <div className={styles.paraList}>
+                      {result.paragraphTraces.map((trace) => (
+                        <div key={trace.index} className={styles.paraCard}>
+                          <div className={styles.paraTop}>
+                            <span className={styles.paraTitle}>
+                              ¶{trace.index + 1} · {trace.preview}
+                            </span>
+                            <span className={styles.paraScore}>
+                              {trace.beforeScore} → <strong>{trace.afterScore}</strong>
+                            </span>
+                          </div>
+                          <div className={styles.paraMeta}>
+                            <span>Meaning {trace.meaningRetention}%</span>
+                            <span>
+                              Kept pass {trace.acceptedPass} of {trace.passesRun}
+                            </span>
+                            {trace.rolledBack && (
+                              <span className={styles.rollbackTag}>
+                                <RotateCcw size={11} strokeWidth={2.2} aria-hidden="true" />
+                                Guarded
+                              </span>
+                            )}
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
                 )}
               </div>
             )}

@@ -7,6 +7,7 @@ import { DEFAULT_REWRITE_OPTIONS } from "@/lib/rewrite";
 import { SAMPLE_DRAFTS } from "@/lib/samples/drafts";
 import type {
   AnalysisResult,
+  HealthStatus,
   HistoryEntry,
   RewriteOptions,
   RewriteResult,
@@ -33,11 +34,33 @@ export function StudioWorkspace({ initialResult }: StudioWorkspaceProps) {
   const [isProcessing, setIsProcessing] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [historyOpen, setHistoryOpen] = useState(false);
+  const [openRouterConfigured, setOpenRouterConfigured] = useState(false);
+  const [openRouterModel, setOpenRouterModel] = useState("google/gemini-2.5-flash");
 
   const { entries, saveResult, removeEntry, clearHistory } = useDraftHistory();
 
   const activeSampleId =
     SAMPLE_DRAFTS.find((sample) => sample.text === sourceText)?.id ?? null;
+
+  // Check once on mount whether OPENROUTER_API_KEY is configured on Netlify/server
+  useEffect(() => {
+    let active = true;
+    fetch("/api/health")
+      .then((res) => (res.ok ? (res.json() as Promise<HealthStatus>) : null))
+      .then((data) => {
+        if (!active || !data) return;
+        setOpenRouterConfigured(Boolean(data.openRouterConfigured));
+        if (data.openRouterModel) {
+          setOpenRouterModel(data.openRouterModel);
+        }
+      })
+      .catch(() => {
+        // Ignore transient health check failure
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
 
   // Debounced live analysis so the user gets immediate feedback while typing
   useEffect(() => {
@@ -118,11 +141,15 @@ export function StudioWorkspace({ initialResult }: StudioWorkspaceProps) {
   };
 
   const handleRestoreEntry = (entry: HistoryEntry) => {
+    const mergedOptions: RewriteOptions = {
+      ...DEFAULT_REWRITE_OPTIONS,
+      ...entry.options,
+    };
     setSourceText(entry.originalText);
-    setOptions(entry.options);
+    setOptions(mergedOptions);
     setHistoryOpen(false);
     setErrorMessage(null);
-    void runRewrite(entry.originalText, entry.options, false);
+    void runRewrite(entry.originalText, mergedOptions, false);
   };
 
   const handleClear = () => {
@@ -144,8 +171,8 @@ export function StudioWorkspace({ initialResult }: StudioWorkspaceProps) {
           <div className={styles.introText}>
             <h1 className={styles.headline}>Refine stiff drafts into natural prose.</h1>
             <p className={styles.lead}>
-              Paste a blog draft to spot formulaic phrasing, measure sentence rhythm, and rewrite
-              with transparent word-level diffs — runs locally with zero external tracking.
+              Iterative multi-pass rewriting with meaning-preservation guards, natural rhythm
+              tuning, and optional OpenRouter LLM paraphrasing — Netlify &amp; Vercel ready.
             </p>
           </div>
           <div className={styles.shortcutHint}>
@@ -159,6 +186,8 @@ export function StudioWorkspace({ initialResult }: StudioWorkspaceProps) {
           onChange={setOptions}
           onLoadSample={handleLoadSample}
           activeSampleId={activeSampleId}
+          openRouterConfigured={openRouterConfigured}
+          openRouterModel={openRouterModel}
         />
 
         <div className={styles.workbench}>
@@ -191,7 +220,7 @@ export function StudioWorkspace({ initialResult }: StudioWorkspaceProps) {
       </main>
 
       <footer className={styles.footer}>
-        <span>Cadence — deterministic stylometry &amp; editorial rewrite workbench</span>
+        <span>Cadence — iterative stylometry &amp; OpenRouter-ready rewrite studio</span>
         <span>Built with Next.js, React, TypeScript &amp; Zod</span>
       </footer>
 

@@ -2,6 +2,10 @@ export type TonePreset = "editorial" | "conversational" | "technical" | "concise
 
 export type RewriteStrength = "light" | "balanced" | "deep";
 
+export type HumanQuirksLevel = "off" | "natural" | "bold";
+
+export type EngineMode = "auto" | "local" | "openrouter";
+
 export type RiskBand = "low" | "moderate" | "high";
 
 export type PatternCategory =
@@ -10,7 +14,8 @@ export type PatternCategory =
   | "transition"
   | "filler"
   | "conclusion"
-  | "hedge";
+  | "hedge"
+  | "structure";
 
 export interface RewriteOptions {
   tone: TonePreset;
@@ -18,6 +23,11 @@ export interface RewriteOptions {
   useContractions: boolean;
   varyRhythm: boolean;
   preserveCodeAndUrls: boolean;
+  maxPasses: number;
+  quirks: HumanQuirksLevel;
+  engine: EngineMode;
+  voiceSample?: string;
+  targetScore?: number;
 }
 
 export interface TextMetrics {
@@ -89,6 +99,37 @@ export interface AppliedChange {
   count: number;
 }
 
+export interface MeaningReport {
+  retentionScore: number;
+  lockedTotal: number;
+  lockedPreserved: number;
+  keywordOverlap: number;
+  lengthRatio: number;
+  passed: boolean;
+}
+
+export interface IterationPassRecord {
+  pass: number;
+  score: number;
+  meaningRetention: number;
+  flaggedCount: number;
+  strategy: string;
+  status: "baseline" | "accepted" | "rejected" | "skipped";
+  note: string;
+}
+
+export interface ParagraphTrace {
+  index: number;
+  preview: string;
+  beforeScore: number;
+  afterScore: number;
+  meaningRetention: number;
+  passesRun: number;
+  acceptedPass: number;
+  rolledBack: boolean;
+  history: IterationPassRecord[];
+}
+
 export interface RewriteResult {
   originalText: string;
   revisedText: string;
@@ -101,9 +142,24 @@ export interface RewriteResult {
     flaggedPhrases: number;
     wordCount: number;
   };
+  meaning: MeaningReport;
+  iterations: IterationPassRecord[];
+  paragraphTraces: ParagraphTrace[];
+  lockedSpanCount: number;
   changes: AppliedChange[];
   diff: DiffToken[];
   providerId: string;
+  usedFallback?: boolean;
+  fallbackReason?: string;
+}
+
+export interface HealthStatus {
+  status: string;
+  engine: string;
+  openRouterConfigured: boolean;
+  openRouterModel: string;
+  maxPasses: number;
+  timestamp: string;
 }
 
 export interface HistoryEntry {

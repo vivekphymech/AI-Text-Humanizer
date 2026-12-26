@@ -2,6 +2,8 @@ import { NextRequest, NextResponse } from "next/server";
 import { rewriteText } from "@/lib/rewrite";
 import { rewriteRequestSchema } from "@/lib/validation/schemas";
 
+export const maxDuration = 60;
+
 export async function POST(req: NextRequest) {
   let body: unknown;
   try {

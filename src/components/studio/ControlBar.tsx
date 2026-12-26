@@ -1,10 +1,17 @@
 "use client";
 
-import { Check } from "lucide-react";
+import { useState } from "react";
+import { Check, ChevronDown, ChevronUp, Cpu, Sparkles } from "lucide-react";
 import { SegmentedControl, type SegmentedOption } from "@/components/ui/SegmentedControl";
 import { SAMPLE_DRAFTS } from "@/lib/samples/drafts";
 import { cn } from "@/lib/utils/cn";
-import type { RewriteOptions, RewriteStrength, TonePreset } from "@/types/editor";
+import type {
+  EngineMode,
+  HumanQuirksLevel,
+  RewriteOptions,
+  RewriteStrength,
+  TonePreset,
+} from "@/types/editor";
 import styles from "./ControlBar.module.css";
 
 interface ControlBarProps {
@@ -12,6 +19,8 @@ interface ControlBarProps {
   onChange: (next: RewriteOptions) => void;
   onLoadSample: (text: string) => void;
   activeSampleId?: string | null;
+  openRouterConfigured: boolean;
+  openRouterModel: string;
 }
 
 const TONE_OPTIONS: ReadonlyArray<SegmentedOption<TonePreset>> = [
@@ -26,6 +35,20 @@ const STRENGTH_OPTIONS: ReadonlyArray<SegmentedOption<RewriteStrength>> = [
   { value: "balanced", label: "Balanced", description: "Editorial cleanup plus rhythm" },
   { value: "deep", label: "Deep", description: "Tighter voice and stronger pacing" },
 ];
+
+const QUIRKS_OPTIONS: ReadonlyArray<SegmentedOption<HumanQuirksLevel>> = [
+  { value: "off", label: "Off", description: "Polished, formal rhythm" },
+  { value: "natural", label: "Natural", description: "Subtle conjunction openers & beats" },
+  { value: "bold", label: "Bold", description: "Stronger human asymmetry" },
+];
+
+const ENGINE_OPTIONS: ReadonlyArray<SegmentedOption<EngineMode>> = [
+  { value: "auto", label: "Auto", description: "Use OpenRouter if configured, else local" },
+  { value: "local", label: "Local", description: "Zero-cost deterministic iterative engine" },
+  { value: "openrouter", label: "OpenRouter", description: "LLM paraphrasing via OPENROUTER_API_KEY" },
+];
+
+const PASS_COUNTS = [1, 2, 3, 4] as const;
 
 interface ToggleChipProps {
   id: string;
@@ -57,7 +80,11 @@ export function ControlBar({
   onChange,
   onLoadSample,
   activeSampleId,
+  openRouterConfigured,
+  openRouterModel,
 }: ControlBarProps) {
+  const [voiceOpen, setVoiceOpen] = useState(false);
+
   const update = <K extends keyof RewriteOptions>(key: K, value: RewriteOptions[K]) => {
     onChange({ ...options, [key]: value });
   };
@@ -77,11 +104,72 @@ export function ControlBar({
           value={options.strength}
           onChange={(strength) => update("strength", strength)}
         />
+        <SegmentedControl
+          label="Human quirks"
+          options={QUIRKS_OPTIONS}
+          value={options.quirks}
+          onChange={(quirks) => update("quirks", quirks)}
+        />
+      </div>
+
+      <div className={styles.engineRow}>
+        <div className={styles.engineGroup}>
+          <SegmentedControl
+            label="Engine"
+            options={ENGINE_OPTIONS}
+            value={options.engine}
+            onChange={(engine) => update("engine", engine)}
+          />
+          <span
+            className={cn(
+              styles.engineBadge,
+              openRouterConfigured ? styles.engineReady : styles.engineLocal,
+            )}
+            title={
+              openRouterConfigured
+                ? `Model: ${openRouterModel}`
+                : "Set OPENROUTER_API_KEY in Netlify or .env.local to enable LLM rewriting"
+            }
+          >
+            {openRouterConfigured ? (
+              <>
+                <Sparkles size={12} strokeWidth={2.2} aria-hidden="true" />
+                <span>Key ready ({openRouterModel.split("/").pop()})</span>
+              </>
+            ) : (
+              <>
+                <Cpu size={12} strokeWidth={2.1} aria-hidden="true" />
+                <span>Local iterative mode</span>
+              </>
+            )}
+          </span>
+        </div>
+
+        <div className={styles.passesGroup} role="group" aria-label="Max retry passes">
+          <span className={styles.groupLabel}>Max passes</span>
+          <div className={styles.passButtons}>
+            {PASS_COUNTS.map((count) => (
+              <button
+                key={count}
+                id={`max-passes-${count}`}
+                type="button"
+                aria-pressed={options.maxPasses === count}
+                onClick={() => update("maxPasses", count)}
+                className={cn(
+                  styles.passBtn,
+                  options.maxPasses === count && styles.passBtnActive,
+                )}
+              >
+                {count}×
+              </button>
+            ))}
+          </div>
+        </div>
       </div>
 
       <div className={styles.secondaryRow}>
         <div className={styles.toggles} role="group" aria-label="Rewrite options">
-          <span className={styles.groupLabel}>Passes</span>
+          <span className={styles.groupLabel}>Guards</span>
           <ToggleChip
             id="toggle-contractions"
             label="Contractions"
@@ -96,10 +184,27 @@ export function ControlBar({
           />
           <ToggleChip
             id="toggle-protect-code"
-            label="Lock code & URLs"
+            label="Lock code, URLs & numbers"
             checked={options.preserveCodeAndUrls}
             onToggle={() => update("preserveCodeAndUrls", !options.preserveCodeAndUrls)}
           />
+          <button
+            type="button"
+            id="toggle-voice-sample"
+            aria-expanded={voiceOpen}
+            onClick={() => setVoiceOpen((prev) => !prev)}
+            className={cn(
+              styles.voiceToggle,
+              Boolean(options.voiceSample?.trim()) && styles.voiceToggleFilled,
+            )}
+          >
+            <span>My voice sample</span>
+            {voiceOpen ? (
+              <ChevronUp size={13} strokeWidth={2.2} aria-hidden="true" />
+            ) : (
+              <ChevronDown size={13} strokeWidth={2.2} aria-hidden="true" />
+            )}
+          </button>
         </div>
 
         <div className={styles.samples} role="group" aria-label="Load sample draft">
@@ -123,6 +228,24 @@ export function ControlBar({
           </div>
         </div>
       </div>
+
+      {voiceOpen && (
+        <div className={styles.voiceDrawer}>
+          <label htmlFor="voice-sample-input" className={styles.voiceLabel}>
+            Paste 1–2 paragraphs of your own writing so OpenRouter mirrors your cadence &amp; word
+            choice (ignored in pure local mode).
+          </label>
+          <textarea
+            id="voice-sample-input"
+            value={options.voiceSample ?? ""}
+            onChange={(e) => update("voiceSample", e.target.value)}
+            placeholder="Example: Most teams spend too long debating architecture before shipping a single page. Start small, watch where users actually get stuck, and fix that first."
+            rows={3}
+            maxLength={3000}
+            className={styles.voiceTextarea}
+          />
+        </div>
+      )}
     </section>
   );
 }
