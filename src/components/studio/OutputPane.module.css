@@ -1,0 +1,349 @@
+.card {
+  background: var(--bg-raised);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--neu-raised);
+  border: 1px solid var(--border-hairline);
+  padding: 1.15rem 1.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+  min-inline-size: 0;
+}
+
+.header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.7rem;
+  min-block-size: 2rem;
+}
+
+.headingGroup {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.heading {
+  font-family: var(--font-serif-stack);
+  font-size: 1.18rem;
+  font-weight: 500;
+  color: var(--ink-primary);
+  letter-spacing: -0.01em;
+}
+
+.deltaPill {
+  font-size: 0.74rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  padding: 0.16rem 0.56rem;
+  border-radius: var(--radius-pill);
+}
+
+.deltaGood {
+  background: var(--status-good-bg);
+  color: var(--status-good);
+}
+
+.deltaWarn {
+  background: var(--status-warn-bg);
+  color: var(--status-warn);
+}
+
+.deltaFlat {
+  background: var(--bg-inset);
+  color: var(--ink-secondary);
+}
+
+.tablist {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  border-block-end: 1px solid var(--border-subtle);
+  overflow-x: auto;
+  max-inline-size: 100%;
+}
+
+.tab {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.36rem;
+  border: 0;
+  background: transparent;
+  padding: 0.35rem 0.65rem 0.5rem;
+  font-size: 0.82rem;
+  font-weight: 500;
+  color: var(--ink-muted);
+  white-space: nowrap;
+  flex: none;
+  transition: color 150ms ease;
+}
+
+.tab:hover {
+  color: var(--ink-primary);
+}
+
+.tabActive {
+  color: var(--accent);
+  font-weight: 600;
+}
+
+/* Underline via border on pseudo-element so Forced Colors keeps it visible */
+.tabActive::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  border-block-end: 2.5px solid var(--accent);
+}
+
+.tabCount {
+  font-size: 0.7rem;
+  font-variant-numeric: tabular-nums;
+  padding: 0.04rem 0.4rem;
+  border-radius: var(--radius-pill);
+  background: var(--status-warn-bg);
+  color: var(--status-warn);
+}
+
+.well {
+  background: var(--bg-inset);
+  border-radius: var(--radius-md);
+  box-shadow: var(--neu-inset);
+  border: 1px solid var(--border-subtle);
+  flex: 1;
+  min-block-size: 320px;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.panelInner {
+  padding: 1.15rem 1.25rem;
+  flex: 1;
+  overflow-y: auto;
+  max-block-size: 460px;
+  scrollbar-gutter: stable;
+  overscroll-behavior: contain;
+}
+
+.proseBody {
+  font-family: var(--font-serif-stack);
+  font-size: 1.03rem;
+  line-height: 1.72;
+  color: var(--ink-primary);
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.placeholder {
+  margin: auto;
+  max-inline-size: 34ch;
+  padding: 2.5rem 1.5rem;
+  text-align: center;
+}
+
+.placeholderTitle {
+  font-family: var(--font-serif-stack);
+  font-size: 1.2rem;
+  color: var(--ink-primary);
+  margin: 0 0 0.45rem;
+}
+
+.placeholderSub {
+  margin: 0;
+  font-size: 0.88rem;
+  color: var(--ink-muted);
+  line-height: 1.55;
+}
+
+.diffWrap {
+  display: flex;
+  flex-direction: column;
+  gap: 0.8rem;
+}
+
+.diffLegend {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.legendDel,
+.legendAdd {
+  padding: 0.14rem 0.5rem;
+  border-radius: 6px;
+}
+
+.legendDel {
+  background: var(--diff-del-bg);
+  color: var(--diff-del-ink);
+  text-decoration: line-through;
+}
+
+.legendAdd {
+  background: var(--diff-add-bg);
+  color: var(--diff-add-ink);
+}
+
+.diffAdd {
+  background: var(--diff-add-bg);
+  color: var(--diff-add-ink);
+  text-decoration: none;
+  border-radius: 4px;
+  padding: 0.04rem 0.16rem;
+}
+
+.diffDel {
+  background: var(--diff-del-bg);
+  color: var(--diff-del-ink);
+  text-decoration: line-through;
+  border-radius: 4px;
+  padding: 0.04rem 0.16rem;
+}
+
+.notesWrap {
+  display: flex;
+  flex-direction: column;
+  gap: 1.15rem;
+}
+
+.flaggedMark {
+  background: var(--status-warn-bg);
+  color: var(--status-warn);
+  border-radius: 4px;
+  padding: 0.04rem 0.16rem;
+  text-decoration: underline;
+  text-decoration-style: dotted;
+  text-underline-offset: 3px;
+}
+
+.flagList {
+  list-style: none;
+  margin: 0;
+  padding: 0.9rem 0 0;
+  border-block-start: 1px solid var(--border-subtle);
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+
+.flagItem {
+  padding: 0.68rem 0.85rem;
+  border-radius: var(--radius-sm);
+  background: var(--bg-raised);
+  border: 1px solid var(--border-subtle);
+}
+
+.flagItemTop {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  color: var(--status-warn);
+  font-size: 0.84rem;
+}
+
+.flagPhrase {
+  color: var(--ink-primary);
+}
+
+.flagCat {
+  margin-inline-start: auto;
+  font-size: 0.7rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--ink-muted);
+}
+
+.flagReason,
+.flagHint {
+  margin: 0.28rem 0 0;
+  font-size: 0.81rem;
+  color: var(--ink-secondary);
+}
+
+.flagHint {
+  color: var(--accent);
+  font-weight: 500;
+}
+
+.emptyNote {
+  font-size: 0.9rem;
+  color: var(--status-good);
+  font-weight: 500;
+}
+
+.footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.changesSummary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.38rem;
+  min-inline-size: 0;
+}
+
+.changeChip {
+  font-size: 0.73rem;
+  font-weight: 500;
+  color: var(--ink-secondary);
+  background: var(--bg-inset);
+  padding: 0.18rem 0.56rem;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--border-subtle);
+}
+
+.metaText {
+  font-size: 0.79rem;
+  color: var(--ink-muted);
+}
+
+.actionGroup {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.utilBtn,
+.copyBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.38rem;
+  padding: 0.44rem 0.78rem;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--border-hairline);
+  background: var(--bg-raised);
+  box-shadow: var(--neu-raised-press);
+  color: var(--ink-primary);
+  font-size: 0.8rem;
+  font-weight: 600;
+  transition: background-color 140ms ease, box-shadow 140ms ease;
+}
+
+.utilBtn:hover:not(:disabled),
+.copyBtn:hover:not(:disabled) {
+  background: var(--bg-raised-hover);
+}
+
+.utilBtn:disabled,
+.copyBtn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+  box-shadow: none;
+}
+
+.copyBtn {
+  background: var(--accent-soft);
+  color: var(--accent);
+  border-color: color-mix(in oklab, var(--accent) 28%, transparent);
+}

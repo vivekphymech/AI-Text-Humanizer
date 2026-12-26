@@ -1,0 +1,119 @@
+.bar {
+  background: var(--bg-raised);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--neu-raised);
+  border: 1px solid var(--border-hairline);
+  padding: 1.05rem 1.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.95rem;
+}
+
+.primaryControls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem 1.5rem;
+}
+
+.secondaryRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.85rem 1.25rem;
+  padding-block-start: 0.85rem;
+  border-block-start: 1px solid var(--border-subtle);
+}
+
+.toggles,
+.samples {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.groupLabel {
+  font-size: 0.7rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--ink-muted);
+  margin-inline-end: 0.2rem;
+}
+
+.toggleChip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.42rem;
+  padding: 0.34rem 0.74rem;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-raised);
+  box-shadow: var(--neu-raised-press);
+  color: var(--ink-secondary);
+  font-size: 0.8rem;
+  font-weight: 500;
+  transition: background-color 150ms ease, color 150ms ease, box-shadow 150ms ease;
+}
+
+.toggleChip:hover {
+  color: var(--ink-primary);
+}
+
+.toggleChipOn {
+  background: var(--accent-soft);
+  color: var(--accent);
+  border-color: color-mix(in oklab, var(--accent) 30%, transparent);
+  box-shadow: none;
+  font-weight: 600;
+}
+
+.toggleCheck {
+  inline-size: 16px;
+  block-size: 16px;
+  border-radius: 50%;
+  display: inline-grid;
+  place-items: center;
+  background: var(--bg-inset);
+  box-shadow: var(--neu-inset-sm);
+  color: var(--accent);
+}
+
+.toggleChipOn .toggleCheck {
+  background: var(--accent);
+  box-shadow: none;
+  color: var(--ink-on-accent);
+}
+
+.sampleButtons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.42rem;
+}
+
+.sampleButton {
+  padding: 0.3rem 0.68rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-subtle);
+  background: transparent;
+  color: var(--ink-secondary);
+  font-size: 0.79rem;
+  font-weight: 500;
+  transition: background-color 140ms ease, color 140ms ease, box-shadow 140ms ease;
+}
+
+.sampleButton:hover {
+  background: var(--bg-raised-hover);
+  color: var(--ink-primary);
+  box-shadow: var(--neu-raised-press);
+}
+
+.sampleButtonActive {
+  background: var(--bg-inset);
+  color: var(--ink-primary);
+  box-shadow: var(--neu-inset-sm);
+  font-weight: 600;
+}

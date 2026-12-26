@@ -1,0 +1,68 @@
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.label {
+  font-size: 0.7rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--ink-muted);
+  padding-inline-start: 0.2rem;
+}
+
+.track {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.2rem;
+  padding: 0.26rem;
+  border-radius: var(--radius-sm);
+  background: var(--bg-inset);
+  box-shadow: var(--neu-inset-sm);
+  border: 1px solid var(--border-subtle);
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  max-inline-size: 100%;
+}
+
+.trackSm {
+  padding: 0.2rem;
+}
+
+.option {
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--ink-secondary);
+  font-size: 0.82rem;
+  font-weight: 500;
+  padding: 0.38rem 0.78rem;
+  border-radius: calc(var(--radius-sm) - 3px);
+  white-space: nowrap;
+  transition: background-color 160ms ease, color 160ms ease, box-shadow 160ms ease;
+}
+
+.option:hover:not(.optionActive) {
+  color: var(--ink-primary);
+}
+
+.optionActive {
+  background: var(--bg-raised);
+  color: var(--ink-primary);
+  font-weight: 600;
+  box-shadow: var(--neu-raised-press);
+  border-color: var(--border-hairline);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .option {
+    transition: none;
+  }
+}
+
+@media (forced-colors: active) {
+  .optionActive {
+    border: 2px solid Highlight;
+  }
+}

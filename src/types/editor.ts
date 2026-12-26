@@ -1,0 +1,125 @@
+export type TonePreset = "editorial" | "conversational" | "technical" | "concise";
+
+export type RewriteStrength = "light" | "balanced" | "deep";
+
+export type RiskBand = "low" | "moderate" | "high";
+
+export type PatternCategory =
+  | "opener"
+  | "cliche"
+  | "transition"
+  | "filler"
+  | "conclusion"
+  | "hedge";
+
+export interface RewriteOptions {
+  tone: TonePreset;
+  strength: RewriteStrength;
+  useContractions: boolean;
+  varyRhythm: boolean;
+  preserveCodeAndUrls: boolean;
+}
+
+export interface TextMetrics {
+  wordCount: number;
+  charCount: number;
+  sentenceCount: number;
+  paragraphCount: number;
+  readingTimeMinutes: number;
+  avgSentenceLength: number;
+  sentenceLengthStdDev: number;
+  burstinessRatio: number;
+  lexicalDiversity: number;
+  contractionRate: number;
+  passiveRatio: number;
+  repeatedOpenerCount: number;
+  fleschReadingEase: number;
+  fleschKincaidGrade: number;
+}
+
+export interface FlaggedPhrase {
+  id: string;
+  phrase: string;
+  category: PatternCategory;
+  reason: string;
+  suggestion: string;
+  startIndex: number;
+  endIndex: number;
+  sentenceIndex: number;
+}
+
+export interface SentenceDiagnostic {
+  index: number;
+  text: string;
+  wordCount: number;
+  flags: string[];
+}
+
+export interface SubScore {
+  key:
+    | "burstiness"
+    | "phraseNaturalness"
+    | "lexicalVariety"
+    | "voiceDirectness"
+    | "openerVariety";
+  label: string;
+  score: number;
+  weight: number;
+  summary: string;
+}
+
+export interface AnalysisResult {
+  naturalnessScore: number;
+  aiSignalScore: number;
+  riskBand: RiskBand;
+  metrics: TextMetrics;
+  subScores: SubScore[];
+  flaggedPhrases: FlaggedPhrase[];
+  sentenceDiagnostics: SentenceDiagnostic[];
+}
+
+export interface DiffToken {
+  type: "equal" | "added" | "removed";
+  value: string;
+}
+
+export interface AppliedChange {
+  category: string;
+  label: string;
+  count: number;
+}
+
+export interface RewriteResult {
+  originalText: string;
+  revisedText: string;
+  options: RewriteOptions;
+  before: AnalysisResult;
+  after: AnalysisResult;
+  delta: {
+    naturalness: number;
+    burstiness: number;
+    flaggedPhrases: number;
+    wordCount: number;
+  };
+  changes: AppliedChange[];
+  diff: DiffToken[];
+  providerId: string;
+}
+
+export interface HistoryEntry {
+  id: string;
+  title: string;
+  createdAt: string;
+  originalText: string;
+  revisedText: string;
+  beforeScore: number;
+  afterScore: number;
+  options: RewriteOptions;
+}
+
+export interface SampleDraft {
+  id: string;
+  label: string;
+  description: string;
+  text: string;
+}
